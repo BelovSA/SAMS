@@ -24,6 +24,10 @@ namespace LARE{
 
         data.rke = false; // Remap kinetic energy correction off by default
 
+        // Frozen MHD (conduction-only runs) off by default
+        data.frozenMHD = false;
+        data.frozen_dt = -1.0;
+
         // Physical constants
         data.mu0 = mu0_si;
 

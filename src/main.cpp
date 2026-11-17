@@ -20,11 +20,15 @@
 #include "OrszagTang3D.h"
 #include "EmeryWindTunnel.h"
 #include "KarmanVortex.h"
+#include "Equilibration2D.h"
 
 #include "builtInBoundaryConditions.h"
 
 #include "runner.h"
 #include "lareic.h"
+
+//Transport physics packages coupled to LARE3D
+#include "TemperatureEquilibration/temperatureEquilibration.h"
 
 int main(int argc, char *argv[]){
 
@@ -37,8 +41,10 @@ int main(int argc, char *argv[]){
     SAMS::printWelcomeMessage();
 
     //Create and initialize the runner
-    SAMS::runner<LARE::LARE3D<>, LARE::LARE3DInitialConditions<>, examples::SodShockTube<>, examples::BrioAndWu<>, examples::MHDRotor<>, examples::OrszagTang<>, examples::OrszagTang3D<>, examples::EmeryWindTunnel<>, 
-        examples::KarmanVortex<>> runner;
+    //Package order matters: packages run in this order within each event.
+    SAMS::runner<LARE::LARE3D<>, LARE::TemperatureEquilibration<>,
+        LARE::LARE3DInitialConditions<>, examples::SodShockTube<>, examples::BrioAndWu<>, examples::MHDRotor<>, examples::OrszagTang<>, examples::OrszagTang3D<>, examples::EmeryWindTunnel<>, 
+        examples::KarmanVortex<>, examples::Equilibration2D<>> runner;
     runner.initialize(argc, argv);
     //Finish welcome message
     SAMS::finishWelcomeMessage();

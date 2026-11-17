@@ -154,6 +154,16 @@ namespace LARE
         bool resistiveMHD; // Resistive MHD
         bool rke;          // Remap phase kinetic energy correction
 
+        // Frozen MHD: when true LARE3D sets up the grid, variables and
+        // boundary conditions as usual but never advances them (no
+        // Lagrangian step, no remap, no resistivity). Other packages, e.g.
+        // ThermalConduction / TemperatureEquilibration, then evolve the
+        // energies in a static plasma. The timestep is frozen_dt if > 0,
+        // otherwise it is left to the other packages (e.g. the RKL2 stage
+        // limit of ThermalConduction) and the problem's t_end.
+        bool frozenMHD = false;
+        T_dataType frozen_dt = -1.0;
+
         // Shock viscosity coefficients
         T_dataType visc1;      // Linear shock viscosity coefficient
         T_dataType visc2;      // Quadratic shock viscosity coefficient
@@ -416,6 +426,7 @@ namespace LARE
         }
 
         void beforeStartOfTimestep(simulationData &data){
+            if (data.frozenMHD) return;
             lagrangian_prepare(data);
         }
         /**
@@ -424,6 +435,7 @@ namespace LARE
          * @param data LARE3D simulation data
          */
         void startOfTimestep(simulationData &data){
+            if (data.frozenMHD) return;
             lagrangian_step(data);
         }
 
@@ -432,6 +444,7 @@ namespace LARE
          * @param data LARE3D simulation data
          */
         void halfTimestep(simulationData &data){
+            if (data.frozenMHD) return;
             corrector_step(data);
         }
 
@@ -440,6 +453,7 @@ namespace LARE
          * @param data LARE3D simulation data
          */
         void endOfTimestep(simulationData &data, remapData &remap_data, const SAMS::timeState &ts){
+            if (data.frozenMHD) return;
             eulerian_remap(data, remap_data, ts);
             if (data.rke){
                 energy_correction(data);
@@ -455,6 +469,12 @@ namespace LARE
          * @param data LARE3D simulation data
          */
         void calculateTimestep(SAMS::timeState &timeData, simulationData &data){
+            if (data.frozenMHD){
+                data.dt = data.frozen_dt > 0.0 ? data.frozen_dt : data.largest_number;
+                data.dtr = data.dt;
+                timeData.dt = data.dt<timeData.dt ? data.dt : timeData.dt;
+                return;
+            }
             set_dt(data);
             timeData.dt = data.dt<timeData.dt ? data.dt : timeData.dt;
         }

@@ -1,6 +1,7 @@
 #ifndef LARE_TYPES_H
 #define LARE_TYPES_H
 
+#include <cmath>
 #include "harness.h"
 
 namespace LARE
@@ -30,6 +31,32 @@ namespace LARE
 
     // Planck's constant
     inline constexpr double hp_si = static_cast<double>(6.62606957e-34); // J s (+/- 2.9e-41)
+
+    // Elementary charge
+    inline constexpr double qe_si = static_cast<double>(1.60217663e-19); // C
+
+    // Vacuum permittivity
+    inline constexpr double ep0_si = static_cast<double>(8.8541878188e-12); // F/m
+
+    /**
+     * Temperature [K] of one species per unit specific internal energy [J/kg]
+     * for a fully ionised hydrogen-like plasma (Z = 1, n_e = n_i = rho/(mf m_H))
+     * with p_s = (gamma-1) rho e_s = n_s k_B T_s, i.e. T_s = factor * e_s.
+     * Only meaningful when LARE runs in SI units (mu0 = mu0_si).
+     */
+    inline double temperaturePerEnergy(double gamma, double mf)
+    {
+        return (gamma - 1.0) * mf * mh_si / kb_si;
+    }
+
+    /**
+     * True if the code runs in SI units (as needed by packages that use
+     * physical transport coefficients)
+     */
+    inline bool isSI(double mu0)
+    {
+        return std::abs(mu0 - mu0_si) <= 1.0e-6 * mu0_si;
+    }
 
     inline constexpr double dt_multiplier = static_cast<double>(0.8);
 
