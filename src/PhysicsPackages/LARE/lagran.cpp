@@ -195,7 +195,7 @@ namespace LARE
                         data.by1(ix, iy, iz) * data.by1(ix, iy, iz) +
                         data.bz1(ix, iy, iz) * data.bz1(ix, iy, iz);
         T_dataType p = data.pressure(ix, iy, iz);
-        cs(ix, iy, iz) = std::sqrt((data.gas_gamma * p + b2) / rmin); }, data.xcLocalRange, data.ycLocalRange, data.zcLocalRange);
+        cs(ix, iy, iz) = std::sqrt((data.gas_gamma * p + b2 / data.mu0) / rmin); }, data.xcLocalRange, data.ycLocalRange, data.zcLocalRange);
         pw::fence();
         // Compute cs_v
         pw::applyKernel(LAMBDA(T_indexType ix, T_indexType iy, T_indexType iz) {
