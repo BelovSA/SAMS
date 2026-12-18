@@ -172,6 +172,7 @@ namespace portableWrapper {
         }
 
         template <bool shared, typename T, arrayTags tag, typename... T_ranges>
+            requires (!(std::is_pointer_v<T_ranges> || ...))
         T* allocateCore(portableArray<T, sizeof...(T_ranges), tag> &wrapper, T_ranges... ranges)
         {
             wrapper.setSizes(ranges...);

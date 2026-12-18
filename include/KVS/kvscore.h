@@ -163,6 +163,9 @@ namespace SAMS
 			Element() = default;
 			Element(int32_t v) : value(v), type(Type::Int32) {}
 			Element(int64_t v) : value(v), type(Type::Int64) {}
+			//64 bit integers of another type than int64_t, such as long where int64_t is long long
+			template<typename T> requires (std::is_integral_v<T> && sizeof(T) == sizeof(int64_t) && !std::is_same_v<T, int64_t>)
+			Element(T v) : value(static_cast<int64_t>(v)), type(Type::Int64) {}
 			Element(float v) : value(v), type(Type::Float) {}
 			Element(double v) : value(v), type(Type::Double) {}
 			Element(bool v) : value(v), type(Type::Bool) {}

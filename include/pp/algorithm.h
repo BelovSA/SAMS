@@ -159,9 +159,9 @@ namespace portableWrapper
 					}
 			};
 
-		template<arrayTags tags, int rank, typename Range>
+		template<arrayTags tags, int rank, int nRanges, typename Range>
 			UNREPEATED bool squashRange(Range &r){
-				if constexpr (getFastestAxis(tags) == rank){
+				if constexpr (getFastestAxis<tags, nRanges>::value == rank){
 					return true;
 				}
 				return false;
@@ -169,7 +169,7 @@ namespace portableWrapper
 
 		template<arrayTags tags, typename... T_ranges, size_t... Is>
 			UNREPEATED void squashRangesImpl(std::index_sequence<Is...>, T_ranges& ...ranges){
-				(squashRange<tags, Is>(ranges) || ...);
+				(squashRange<tags, Is, sizeof...(T_ranges)>(ranges) || ...);
 			}
 
 		template<arrayTags tags, typename... T_ranges>
