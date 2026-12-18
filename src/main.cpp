@@ -27,6 +27,7 @@
 #include "petscNoMatrix.h"
 #endif
 #include "TCTest.h"
+#include "TemperatureEquilibration/temperatureEquilibration.h"
 
 //Example initial conditions
 #include "SodShockTube.h"
@@ -57,6 +58,7 @@
 //The packages that the executable can run
 using samsRunner = SAMS::runner<
     LARE::LARE3D<>, //The main LARE3D solver
+    LARE::temperatureEquilibration<>, //Collisional electron-ion temperature equilibration for LARE3D
     HLLE::HLLE3D<>, //HLLE MHD solver
     KT::KT3D<>, //Kurganov-Tadmor MHD solver
     LARE::LARE3DInitialConditions<>,// Classic LARE style initial conditions

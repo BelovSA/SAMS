@@ -1,0 +1,70 @@
+# Electron-ion temperature equilibration in a uniform plasma at rest
+# The electrons start at 2 MK and the ions at 1 MK everywhere. T_e + T_i, and so the
+# pressure, stay constant, so the plasma stays at rest and T_e - T_i decays as
+# d(T_e - T_i)/dt = -2 nu (T_e - T_i), nu = nu0 rho / (T_e + (m_e / m_i) T_i)^(3/2),
+# which is about 0.02 /s at the start and 0.03 /s at the end
+
+begin:SAMS
+  packages = (LARE3D, LAREDeckInitialConditions, TemperatureEquilibration)
+  description = Electron-ion temperature equilibration, T_e = 2 MK and T_i = 1 MK at t = 0
+end:SAMS
+
+begin:LARE
+  units = SI
+  gas_gamma = 5 / 3
+  mf = 1.2
+end:LARE
+
+begin:TemperatureEquilibration
+  # Coulomb logarithm of the Spitzer rate. Default 20
+  coulomb_log = 20
+  # Set nu0 to override the Spitzer rate. It must be set in normalised units
+  # nu0 = 3.3e19
+  # Make the temperatures equal in every step. Default F
+  instantaneous = F
+end:TemperatureEquilibration
+
+# T = (gamma - 1) mf m_H e / k_B for both species, with the SI constants of LARE3D
+begin:constants
+  kb = 1.3806488e-23
+  mh = 1.672621898e-27
+  e_per_K = kb / ((gas_gamma - 1) * mf * mh)
+  rho0 = 1.67e-12
+  te0 = 2.0e6
+  ti0 = 1.0e6
+  b0 = 1.0e-3
+end:constants
+
+begin:time
+  t_end = 100
+end:time
+
+begin:domain
+  nx = 16
+  ny = 16
+  x_min = 0
+  x_max = 1.0e6
+  y_min = 0
+  y_max = 1.0e6
+end:domain
+
+begin:initial_conditions
+  rho = rho0
+  energy_electron = te0 * e_per_K
+  energy_ion = ti0 * e_per_K
+  bx = b0
+end:initial_conditions
+
+begin:boundaries
+  x = periodic
+  y = periodic
+  z = periodic
+end:boundaries
+
+begin:diagnostics
+  begin:schedule
+    name = diagnostics
+    collections = (default)
+    dt_snapshots = t_end / 20
+  end:schedule
+end:diagnostics

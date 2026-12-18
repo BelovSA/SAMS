@@ -31,6 +31,12 @@ namespace LARE
     // Planck's constant
     inline constexpr SAMS::T_dataType hp_si = static_cast<SAMS::T_dataType>(6.62606957e-34); // J s (+/- 2.9e-41)
 
+    // Elementary charge
+    inline constexpr SAMS::T_dataType qe_si = static_cast<SAMS::T_dataType>(1.602176634e-19); // C (exact)
+
+    // Permittivity of free space
+    inline constexpr SAMS::T_dataType ep0_si = static_cast<SAMS::T_dataType>(8.8541878128e-12); // F/m (+/- 1.3e-21)
+
     inline constexpr SAMS::T_dataType dt_multiplier = static_cast<SAMS::T_dataType>(0.8);
 
     inline constexpr SAMS::T_dataType none_zero = std::numeric_limits<SAMS::T_dataType>::min();
